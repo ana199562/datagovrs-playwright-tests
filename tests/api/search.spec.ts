@@ -92,4 +92,24 @@ test.describe('Search API', () => {
     test.info().annotations.push({ type: 'observed', description: `v1: ${v1.total}, v2: ${v2.total}` });
     expect(v1.total).toBe(v2.total);
   });
+
+  test('TC-API17 empty search returns all datasets', async ({ api }) => {
+    const [search, all] = await Promise.all([
+      api.searchDatasetsV2({ q: '', pageSize: 5 }),
+      api.listDatasets({ pageSize: 0 }),
+    ]);
+
+    expect(search).toMatchObject({ page: 1, page_size: 5, previous_page: null });
+    expect(search.total).toBe(all.total);
+    expect(search.data).toHaveLength(5);
+    for (const dataset of search.data) {
+      expect(dataset).toMatchObject({
+        id: expect.any(String),
+        slug: expect.any(String),
+        title: expect.any(String),
+        created_at: expect.any(String),
+        tags: expect.any(Array),
+      });
+    }
+  });
 });
