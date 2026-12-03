@@ -474,7 +474,8 @@ Automated: `tests/api/search.spec.ts`
 2. Open https://data.gov.rs/api/1/datasets/?page_size=0 and note `total`.
 
 **Expected:** 200, `page` is 1, `page_size` is 5, `data` has 5 items, `total` is the same as in
-step 2. Each dataset has an `id`, `slug`, `title`, `created_at` and a list of `tags`.
+step 2 (or within 1%, because search is updated a little later than the list). Each dataset has an
+`id`, `slug`, `title`, `created_at` and a list of `tags`.
 
 ## Data quality
 

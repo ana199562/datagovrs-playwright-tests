@@ -7,7 +7,7 @@ portal. Automated with Playwright and TypeScript.
 
 - [Manual test cases](docs/test-cases.md): 45 cases, each covered by automated tests
 - [Findings](docs/findings.md): 8 issues found on the site, with steps to reproduce
-- [Latest test report](https://ana199562.github.io/datagovrs-playwright-tests/): updated weekly and on every change
+- [Latest test report](https://ana199562.github.io/datagovrs-playwright-tests/): updated every night and on every change
 
 The main finding: 98.6% of datasets have Cyrillic titles, and search doesn't match across scripts.
 `буџет` finds 166 datasets. `budžet` and `budzet` find none.
@@ -18,7 +18,7 @@ The main finding: 98.6% of datasets have Cyrillic titles, and search doesn't mat
 - Page objects and fixtures for the website, and a small client for the REST API
 - Tests check the website against the API, so they don't depend on numbers that change every day
 - Known issues are marked as expected failures, so the run stays green until the site is fixed
-- GitHub Actions runs type checks, lint and all tests on every push and once a week, and publishes the report
+- GitHub Actions runs type checks, lint and all tests on every push and every night, and publishes the report
 
 **Tools:** Playwright, TypeScript, Node.js, Biome, GitHub Actions, GitHub Pages
 
