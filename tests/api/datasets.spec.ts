@@ -94,4 +94,18 @@ test.describe('Datasets API', () => {
     }
     test.info().annotations.push({ type: 'observed', description: observed.join(', ') });
   });
+
+  test('TC-API18 format filter returns only datasets with that format', async ({ api }) => {
+    const [all, csv] = await Promise.all([
+      api.listDatasets({ pageSize: 0 }),
+      api.listDatasets({ format: 'csv', sort: '-created', pageSize: 20 }),
+    ]);
+
+    expect(csv.total).toBeGreaterThan(0);
+    expect(csv.total).toBeLessThan(all.total);
+    for (const d of csv.data) {
+      const formats = d.resources.map((r) => r.format.toLowerCase());
+      expect.soft(formats, d.slug).toContain('csv');
+    }
+  });
 });

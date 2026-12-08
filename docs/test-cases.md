@@ -11,8 +11,8 @@ All cases can be run by hand with just a web browser. For API cases, open the UR
 (it formats JSON nicely) or Chrome. No account is needed.
 
 **Result** is from the automated run on 12 Nov 2026. TC-D05 and TC-API14 to TC-API16 were added
-on 26 Nov 2026 and TC-API17 on 30 Nov 2026, each checked by hand that day. "Fails (DGR-xx)" means
-the case finds a known issue, described in [findings.md](findings.md).
+on 26 Nov 2026, TC-API17 on 30 Nov 2026 and TC-API18 on 8 Dec 2026, each checked by hand that
+day. "Fails (DGR-xx)" means the case finds a known issue, described in [findings.md](findings.md).
 
 ## Summary
 
@@ -60,6 +60,7 @@ the case finds a known issue, described in [findings.md](findings.md).
 | [TC-API15](#tc-api15) | Sorting by creation date puts the newest first | Medium | Pass |
 | [TC-API16](#tc-api16) | Negative `page_size` returns 400 | Medium | Fails (DGR-08) |
 | [TC-API17](#tc-api17) | Empty search returns all datasets | Medium | Pass |
+| [TC-API18](#tc-api18) | Format filter returns only datasets with that format | Medium | Pass |
 | [TC-Q01](#tc-q01) | Datasets have a publisher and a license | Medium | Pass |
 | [TC-Q02](#tc-q02) | Datasets have files with a format and a valid link | Medium | Pass |
 | [TC-Q03](#tc-q03) | Dataset files can be downloaded | Medium | Pass |
@@ -476,6 +477,17 @@ Automated: `tests/api/search.spec.ts`
 **Expected:** 200, `page` is 1, `page_size` is 5, `data` has 5 items, `total` is the same as in
 step 2 (or within 1%, because search is updated a little later than the list). Each dataset has an
 `id`, `slug`, `title`, `created_at` and a list of `tags`.
+
+<a id="tc-api18"></a>
+### TC-API18 Format filter returns only datasets with that format
+Automated: `tests/api/datasets.spec.ts`
+
+1. Open https://data.gov.rs/api/1/datasets/?page_size=0 and note `total`.
+2. Open https://data.gov.rs/api/1/datasets/?format=csv&sort=-created&page_size=20
+3. Look at `resources[].format` of each dataset.
+
+**Expected:** `total` is more than 0 and less than in step 1. Each dataset has at least one file
+with the format `csv`.
 
 ## Data quality
 
