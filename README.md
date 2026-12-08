@@ -5,7 +5,7 @@
 Manual and automated tests for [data.gov.rs](https://data.gov.rs), the Serbian national open data
 portal. Automated with Playwright and TypeScript.
 
-- [Manual test cases](docs/test-cases.md): 45 cases, each covered by automated tests
+- [Manual test cases](docs/test-cases.md): 46 cases, each covered by automated tests
 - [Findings](docs/findings.md): 8 issues found on the site, with steps to reproduce
 - [Latest test report](https://ana199562.github.io/datagovrs-playwright-tests/): updated every night and on every change
 
@@ -14,7 +14,7 @@ The main finding: 98.6% of datasets have Cyrillic titles, and search doesn't mat
 
 ## Overview
 
-- 65 automated tests: 21 in the browser, 32 against the API, and 12 unit tests for a helper
+- 66 automated tests: 21 in the browser, 33 against the API, and 12 unit tests for a helper
 - Page objects and fixtures for the website, and a small client for the REST API
 - Tests check the website against the API, so they don't depend on numbers that change every day
 - Known issues are marked as expected failures, so the run stays green until the site is fixed
@@ -31,7 +31,7 @@ The main finding: 98.6% of datasets have Cyrillic titles, and search doesn't mat
 | Cyrillic and Latin versions | TC-L01 to TC-L05 |
 | Accessibility | TC-A01, TC-A02 |
 | Phone screen | TC-M01 |
-| API | TC-API01 to TC-API17 |
+| API | TC-API01 to TC-API18 |
 | Data quality | TC-Q01 to TC-Q03 |
 
 Since this is a live government site, the tests only read data, run at most two at a time, and
@@ -49,7 +49,7 @@ npx playwright install chromium
 npm test
 ```
 
-The tests take about a minute. At the end you should see `65 passed`. To open the report:
+The tests take about a minute. At the end you should see `66 passed`. To open the report:
 
 ```bash
 npm run report
