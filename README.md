@@ -18,7 +18,7 @@ The main finding: 98.6% of datasets have Cyrillic titles, and search doesn't mat
 - Page objects and fixtures for the website, and a small client for the REST API
 - Tests check the website against the API, so they don't depend on numbers that change every day
 - Known issues are marked as expected failures, so the run stays green until the site is fixed
-- GitHub Actions runs type checks, lint and all tests on every push and every night, and publishes the report
+- GitHub Actions runs type checks, lint and all tests on every push and every night, and publishes the report. If data.gov.rs blocks the GitHub runner (HTTP 403), only the unit tests run and the last report stays online
 
 **Tools:** Playwright, TypeScript, Node.js, Biome, GitHub Actions, GitHub Pages
 
