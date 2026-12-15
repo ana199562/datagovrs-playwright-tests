@@ -20,6 +20,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      site-status: ${{ steps.site.outputs.status }}
     steps:
       - uses: actions/checkout@v7
 
@@ -40,8 +42,25 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      # data.gov.rs sometimes blocks requests from GitHub's servers (HTTP 403).
+      # Then the live tests cannot say anything about the site, so only the
+      # unit tests run and the last published report stays as it is.
+      - name: Check access to data.gov.rs
+        id: site
+        run: |
+          status=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://data.gov.rs/api/1/site/ || true)
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if [ "$status" = "403" ]; then
+            echo "::warning title=data.gov.rs blocks this runner::The API returned HTTP 403, so only the unit tests run."
+          fi
+
       - name: Run tests
+        if: ${{ steps.site.outputs.status != '403' }}
         run: npx playwright test
+
+      - name: Run unit tests only
+        if: ${{ steps.site.outputs.status == '403' }}
+        run: npx playwright test --project=unit
 
       - name: Upload HTML report
         if: ${{ !cancelled() }}
@@ -52,14 +71,14 @@ jobs:
           retention-days: 30
 
       - name: Upload report for GitHub Pages
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.site.outputs.status != '403' }}
         uses: actions/upload-pages-artifact@v5
         with:
           path: playwright-report/
 
   publish-report:
     needs: test
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.test.outputs.site-status != '403' }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
