@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
-      site-status: ${{ steps.site.outputs.status }}
+      live-tests: ${{ steps.live-tests.outcome }}
     steps:
       - uses: actions/checkout@v7
 
@@ -39,12 +39,16 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # --with-deps also runs apt-get, which fails when an apt source on the
+      # runner is broken. The runner already has the system libraries Chromium
+      # needs, so then it is enough to download the browser itself.
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps chromium || npx playwright install chromium
 
       # data.gov.rs sometimes blocks requests from GitHub's servers (HTTP 403).
       # Then the live tests cannot say anything about the site, so only the
-      # unit tests run and the last published report stays as it is.
+      # unit tests run. The report is published only after the live tests ran,
+      # so the last full report stays online otherwise.
       - name: Check access to data.gov.rs
         id: site
         run: |
@@ -55,6 +59,7 @@ jobs:
           fi
 
       - name: Run tests
+        id: live-tests
         if: ${{ steps.site.outputs.status != '403' }}
         run: npx playwright test
 
@@ -71,14 +76,14 @@ jobs:
           retention-days: 30
 
       - name: Upload report for GitHub Pages
-        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && steps.site.outputs.status != '403' }}
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (steps.live-tests.outcome == 'success' || steps.live-tests.outcome == 'failure') }}
         uses: actions/upload-pages-artifact@v5
         with:
           path: playwright-report/
 
   publish-report:
     needs: test
-    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && needs.test.outputs.site-status != '403' }}
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && (needs.test.outputs.live-tests == 'success' || needs.test.outputs.live-tests == 'failure') }}
     runs-on: ubuntu-latest
     permissions:
       pages: write
