@@ -10,6 +10,7 @@ test.describe('Transliteration helper', () => {
     ['Њујорк', 'Njujork'],
     ['Џеп', 'Džep'],
     ['ЉУБОВИЈА', 'LJUBOVIJA'],
+    ['КОЊ И ПАЊ 2026', 'KONJ I PANJ 2026'],
     ['Ђорђе Ћосић', 'Đorđe Ćosić'],
     ['Нови Сад 2026.', 'Novi Sad 2026.'],
   ] as const) {
@@ -28,6 +29,10 @@ test.describe('Transliteration helper', () => {
 
   test('strips diacritics from text in capitals', () => {
     expect(stripDiacritics('ĐORĐE ĆOSIĆ')).toBe('DJORDJE COSIC');
+  });
+
+  test('strips diacritics from a word in capitals that ends in Đ', () => {
+    expect(stripDiacritics('RIĐ, Riđ, Đ')).toBe('RIDJ, Ridj, Dj');
   });
 
   test('returns all three spellings', () => {
