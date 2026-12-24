@@ -14,6 +14,15 @@ const WITHOUT_DIACRITICS: Record<string, string> = {
 
 export const CYRILLIC = /[Ѐ-ӿ]/;
 
+const isCapital = (char?: string) => char !== undefined && char !== char.toLowerCase();
+const isLetter = (char?: string) => char !== undefined && char.toLowerCase() !== char.toUpperCase();
+
+// Њ -> NJ in "ЊУЈОРК" and "КОЊ", but Nj in "Његош".
+// The next letter decides. At the end of a word, the previous one does.
+function isInCapitals(chars: string[], i: number): boolean {
+  return isLetter(chars[i + 1]) ? isCapital(chars[i + 1]) : isCapital(chars[i - 1]);
+}
+
 export function cyrillicToLatin(text: string): string {
   const chars = [...text];
   return chars
@@ -22,10 +31,7 @@ export function cyrillicToLatin(text: string): string {
       const latin = CYRILLIC_TO_LATIN[lower];
       if (latin === undefined) return char;
       if (char === lower) return latin;
-      // Љ -> Lj in "Љубовија", but LJ in "ЉУБОВИЈА"
-      const next = chars[i + 1];
-      const nextIsUpper = next !== undefined && next !== next.toLowerCase();
-      return nextIsUpper ? latin.toUpperCase() : latin[0].toUpperCase() + latin.slice(1);
+      return isInCapitals(chars, i) ? latin.toUpperCase() : latin[0].toUpperCase() + latin.slice(1);
     })
     .join('');
 }
@@ -36,9 +42,7 @@ export function stripDiacritics(text: string): string {
     .map((char, i) => {
       const plain = WITHOUT_DIACRITICS[char] ?? char;
       // Đ -> Dj in "Đorđe", but DJ in "ĐORĐE"
-      const next = chars[i + 1];
-      const nextIsUpper = next !== undefined && next !== next.toLowerCase();
-      return char === 'Đ' && nextIsUpper ? 'DJ' : plain;
+      return char === 'Đ' && isInCapitals(chars, i) ? 'DJ' : plain;
     })
     .join('');
 }
